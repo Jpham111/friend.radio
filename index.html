@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Song Share</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: translateY(0);
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .success {
+            background: #f0fff4;
+            color: #22543d;
+            border: 2px solid #c6f6d5;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #feb2b2;
+        }
+
+        .info {
+            background: #ebf8ff;
+            color: #2a4365;
+            border: 2px solid #bee3f8;
+        }
+
+        .loading {
+            background: #fefcbf;
+            color: #744210;
+            border: 2px solid #f6e05e;
+        }
+
+        .song-list {
+            margin-top: 40px;
+        }
+
+        .song-list h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8em;
+        }
+
+        .song-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .song-table th {
+            background: #f7fafc;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .song-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            word-break: break-all;
+        }
+
+        .song-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .song-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .song-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .song-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .countdown {
+            text-align: center;
+            margin-top: 20px;
+            color: #718096;
+            font-size: 0.9em;
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #4a5568;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .song-table th,
+            .song-table td {
+                padding: 10px 8px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 friend.radio</h1>
+        <p class="subtitle">Share one song a day and discover what others are listening to</p>
+
+        <div class="user-info" id="userInfo"></div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" placeholder="Enter your name">
+            </div>
+            
+            <div class="form-group">
+                <label for="songUrl">Song URL</label>
+                <input type="url" id="songUrl" placeholder="Paste your song URL here (Spotify, YouTube, Apple Music, etc.)">
+            </div>
+            
+            <button class="submit-btn" id="submitBtn" onclick="submitSong()">
+                Share Today's Song
+            </button>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <div id="songList" class="song-list" style="display: none;">
+            <h2>Today's Shared Songs</h2>
+            <table class="song-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Song</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="songTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="countdown" id="countdown"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, query, where, getDocs, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+  apiKey: "AIzaSyCrD2qSnyXmqqJn5KcAwjDLq5UXlPIwwPM",
+  authDomain: "friend-radio-72cfe.firebaseapp.com",
+  projectId: "friend-radio-72cfe",
+  storageBucket: "friend-radio-72cfe.firebasestorage.app",
+  messagingSenderId: "722261766772",
+  appId: "1:722261766772:web:265358ab5f805595b39721"
+};
+
+        
+
+        // Initialize Firebase
+        let app, db;
+        let firebaseInitialized = false;
+
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            firebaseInitialized = true;
+            console.log('Firebase initialized successfully');
+        } catch (error) {
+            console.log('Firebase not configured, using local storage fallback');
+            firebaseInitialized = false;
+        }
+
+        // Global variables
+        let currentUser = null;
+
+        // Get current PST date
+        function getPSTDate() {
+            const now = new Date();
+            return new Date(now.toLocaleString("en-US", {timeZone: "America/Los_Angeles"}))
+                .toISOString().split('T')[0];
+        }
+
+        // Get or create user ID
+        function getUserId() {
+            if (currentUser) return currentUser;
+            
+            let userId = localStorage.getItem('dailySongUserId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 16) + '_' + Date.now();
+                localStorage.setItem('dailySongUserId', userId);
+            }
+            currentUser = userId;
+            return userId;
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.innerHTML = message;
+            statusEl.className = `status-message ${type}`;
+            statusEl.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Check if user has submitted today (Firebase)
+        async function hasUserSubmittedTodayFirebase() {
+            if (!firebaseInitialized) return false;
+            
+            try {
+                const today = getPSTDate();
+                const userId = getUserId();
+                
+                const q = query(
+                    collection(db, 'submissions'),
+                    where('userId', '==', userId),
+                    where('date', '==', today),
+                    limit(1)
+                );
+                
+                const querySnapshot = await getDocs(q);
+                return !querySnapshot.empty;
+            } catch (error) {
+                console.error('Error checking submission:', error);
+                return false;
+            }
+        }
+
+        // Check if user has submitted today (Local Storage fallback)
+        function hasUserSubmittedTodayLocal() {
+            const today = getPSTDate();
+            const userId = getUserId();
+            const submissions = JSON.parse(localStorage.getItem('dailySubmissions') || '{}');
+            
+            return submissions[today] && submissions[today][userId];
+        }
+
+        // Check if user has submitted today
+        async function hasUserSubmittedToday() {
+            if (firebaseInitialized) {
+                return await hasUserSubmittedTodayFirebase();
+            } else {
+                return hasUserSubmittedTodayLocal();
+            }
+        }
+
+        // Submit song to Firebase
+        async function submitSongFirebase(name, url) {
+            try {
+                const today = getPSTDate();
+                const userId = getUserId();
+                const now = new Date();
+                
+                await addDoc(collection(db, 'submissions'), {
+                    name: name,
+                    url: url,
+                    userId: userId,
+                    date: today,
+                    timestamp: now,
+                    pstTime: now.toLocaleString("en-US", {timeZone: "America/Los_Angeles"})
+                });
+                
+                return true;
+            } catch (error) {
+                console.error('Error submitting to Firebase:', error);
+                throw error;
+            }
+        }
+
+        // Submit song to Local Storage
+        function submitSongLocal(name, url) {
+            const today = getPSTDate();
+            const userId = getUserId();
+            const now = new Date();
+            
+            let submissions = JSON.parse(localStorage.getItem('dailySubmissions') || '{}');
+            if (!submissions[today]) {
+                submissions[today] = {};
+            }
+            
+            submissions[today][userId] = {
+                name: name,
+                url: url,
+                timestamp: now.toISOString(),
+                pstTime: now.toLocaleString("en-US", {timeZone: "America/Los_Angeles"})
+            };
+            
+            localStorage.setItem('dailySubmissions', JSON.stringify(submissions));
+        }
+
+        // Get today's submissions from Firebase
+        async function getTodaysSubmissionsFirebase() {
+            try {
+                const today = getPSTDate();
+                const q = query(
+                    collection(db, 'submissions'),
+                    where('date', '==', today),
+                    orderBy('timestamp', 'asc')
+                );
+                
+                const querySnapshot = await getDocs(q);
+                const submissions = [];
+                
+                querySnapshot.forEach((doc) => {
+                    submissions.push(doc.data());
+                });
+                
+                return submissions;
+            } catch (error) {
+                console.error('Error getting submissions:', error);
+                return [];
+            }
+        }
+
+        // Get today's submissions from Local Storage
+        function getTodaysSubmissionsLocal() {
+            const today = getPSTDate();
+            const submissions = JSON.parse(localStorage.getItem('dailySubmissions') || '{}');
+            
+            if (!submissions[today]) return [];
+            
+            return Object.values(submissions[today]);
+        }
+
+        // Get today's submissions
+        async function getTodaysSubmissions() {
+            if (firebaseInitialized) {
+                return await getTodaysSubmissionsFirebase();
+            } else {
+                return getTodaysSubmissionsLocal();
+            }
+        }
+
+        // Submit song
+        window.submitSong = async function() {
+            const name = document.getElementById('name').value.trim();
+            const songUrl = document.getElementById('songUrl').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (!name) {
+                showStatus('Please enter your name', 'error');
+                return;
+            }
+            
+            if (!songUrl) {
+                showStatus('Please enter a song URL', 'error');
+                return;
+            }
+            
+            if (!isValidUrl(songUrl)) {
+                showStatus('Please enter a valid URL', 'error');
+                return;
+            }
+            
+            // Show loading
+            submitBtn.innerHTML = '<span class="loading-spinner"></span>Submitting...';
+            submitBtn.disabled = true;
+            
+            try {
+                if (await hasUserSubmittedToday()) {
+                    showStatus('You\'ve already submitted a song today! Come back tomorrow.', 'info');
+                    return;
+                }
+                
+                // Submit the song
+                if (firebaseInitialized) {
+                    await submitSongFirebase(name, songUrl);
+                } else {
+                    submitSongLocal(name, songUrl);
+                }
+                
+                // Clear form
+                document.getElementById('name').value = '';
+                document.getElementById('songUrl').value = '';
+                
+                showStatus('Song submitted successfully! 🎉', 'success');
+                await displaySongList();
+                
+            } catch (error) {
+                showStatus('Error submitting song. Please try again.', 'error');
+                console.error('Submit error:', error);
+            } finally {
+                updateSubmitButton();
+            }
+        };
+
+        // Validate URL
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // Display song list
+        async function displaySongList() {
+            const hasSubmitted = await hasUserSubmittedToday();
+            const songList = document.getElementById('songList');
+            const tableBody = document.getElementById('songTableBody');
+            
+            if (hasSubmitted) {
+                const submissions = await getTodaysSubmissions();
+                
+                if (submissions.length > 0) {
+                    tableBody.innerHTML = '';
+                    
+                    submissions.forEach(submission => {
+                        const row = document.createElement('tr');
+                        const timeStr = submission.pstTime ? 
+                            new Date(submission.pstTime).toLocaleTimeString('en-US', { 
+                                hour: 'numeric', 
+                                minute: '2-digit',
+                                hour12: true 
+                            }) : 'Unknown';
+                        
+                        row.innerHTML = `
+                            <td>${escapeHtml(submission.name)}</td>
+                            <td><a href="${escapeHtml(submission.url)}" class="song-link" target="_blank" rel="noopener">🎵 Listen</a></td>
+                            <td>${timeStr}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                    
+                    songList.style.display = 'block';
+                } else {
+                    songList.style.display = 'none';
+                }
+            } else {
+                songList.style.display = 'none';
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update submit button state
+        async function updateSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            const hasSubmitted = await hasUserSubmittedToday();
+            
+            if (hasSubmitted) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Already Submitted Today';
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Share Today\'s Song';
+            }
+        }
+
+        // Get time until midnight PST
+        function getTimeUntilMidnightPST() {
+            const now = new Date();
+            const pstTime = new Date(now.toLocaleString("en-US", {timeZone: "America/Los_Angeles"}));
+            const midnight = new Date(pstTime);
+            midnight.setHours(24, 0, 0, 0);
+            
+            const diff = midnight - pstTime;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            return { hours, minutes, seconds, totalMs: diff };
+        }
+
+        // Update countdown display
+        function updateCountdown() {
+            const timeLeft = getTimeUntilMidnightPST();
+            const countdownEl = document.getElementById('countdown');
+            
+            if (timeLeft.totalMs > 0) {
+                countdownEl.textContent = `Next submissions available in: ${timeLeft.hours}h ${timeLeft.minutes}m ${timeLeft.seconds}s (PST)`;
+            } else {
+                countdownEl.textContent = 'New day has started! Submissions now available.';
+            }
+        }
+
+        // Update user info display
+        function updateUserInfo() {
+            const userInfoEl = document.getElementById('userInfo');
+            const userId = getUserId();
+            const shortId = userId.substring(userId.length - 8);
+            const dbStatus = firebaseInitialized ? 'Connected to Firebase' : 'Using local storage';
+            
+            userInfoEl.innerHTML = `Your ID: ${shortId} • ${dbStatus}`;
+        }
+
+        // Initialize app
+        async function initApp() {
+            updateUserInfo();
+            await displaySongList();
+            await updateSubmitButton();
+            updateCountdown();
+            
+            // Update countdown every second
+            setInterval(updateCountdown, 1000);
+            
+            if (!firebaseInitialized) {
+                showStatus('Running in offline mode. Data won\'t persist between devices. <a href="#" onclick="alert(\'To enable Firebase: 1. Create a Firebase project\\n2. Enable Firestore\\n3. Replace the firebaseConfig in the code\')" style="color: inherit; text-decoration: underline;">Need help setting up Firebase?</a>', 'info');
+            }
+        }
+
+        // Handle form submission with Enter key
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('submitBtn').disabled) {
+                window.submitSong();
+            }
+        });
+
+        // Start the app when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
